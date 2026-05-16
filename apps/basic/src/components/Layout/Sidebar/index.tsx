@@ -1,5 +1,5 @@
 import { Menu, Layout, theme, Flex, Grid, Drawer, Button } from "antd";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, forwardRef, useImperativeHandle } from "react";
 import { useNavigate, useLocation } from "@tanstack/react-router";
 import {
   Book,
@@ -145,19 +145,26 @@ function buildMenuItems(
   return { items, keyToPath, pathToKeyChain };
 }
 
-export function Sidebar() {
+export type SidebarRef = {
+  toggleMobileDrawer: () => void;
+};
+
+export const Sidebar = forwardRef<SidebarRef>(function Sidebar(_props, ref) {
   const menus = useAuthStore((s) => s.menus);
   const user = useAuthStore((s) => s.user);
   const logout = useAuthStore((s) => s.logout);
   const collapsed = useSettingsStore((s) => s.sidebarCollapsed);
-  const setSidebarCollapsed = useSettingsStore((s) => s.setSidebarCollapsed);
   const toggleSidebar = useSettingsStore((s) => s.toggleSidebar);
+  const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
+
+  useImperativeHandle(ref, () => ({
+    toggleMobileDrawer: () => setMobileDrawerOpen((prev) => !prev),
+  }));
   const navigate = useNavigate();
   const location = useLocation();
   const { token } = theme.useToken();
   const screens = Grid.useBreakpoint();
   const isMobile = !screens.lg;
-  const mobileOpen = collapsed;
   const builtMenu = useMemo(
     () => buildMenuItems(menus, token, !isMobile && collapsed, token.size),
     [menus, token, isMobile, collapsed, token.size],
@@ -168,12 +175,6 @@ export function Sidebar() {
   }, [builtMenu, location.pathname]);
   const routeOpenKeysSig = routeOpenKeys.join("\0");
   const [openKeys, setOpenKeys] = useState<string[]>([]);
-
-  useEffect(() => {
-    if (isMobile) {
-      setSidebarCollapsed(false);
-    }
-  }, [isMobile, setSidebarCollapsed]);
 
   /** Merge open keys required by the route with any submenu the user already expanded. */
   useEffect(() => {
@@ -190,7 +191,7 @@ export function Sidebar() {
       label: "Sign Out",
       onClick: () => {
         if (isMobile) {
-          setSidebarCollapsed(false);
+          setMobileDrawerOpen(false);
         }
         logout();
         void navigate({ to: "/login" });
@@ -328,7 +329,7 @@ export function Sidebar() {
           const path = builtMenu.keyToPath[String(key)];
           if (!path) return;
           if (isMobile) {
-            setSidebarCollapsed(false);
+            setMobileDrawerOpen(false);
           }
           void navigate({ to: path });
         }}
@@ -351,9 +352,9 @@ export function Sidebar() {
   if (isMobile) {
     return (
       <Drawer
-        open={mobileOpen}
+        open={mobileDrawerOpen}
         placement="left"
-        onClose={() => setSidebarCollapsed(false)}
+        onClose={() => setMobileDrawerOpen(false)}
         size={320}
         styles={{
           body: {
@@ -382,11 +383,6 @@ export function Sidebar() {
       width={240}
       collapsedWidth={64}
       breakpoint="lg"
-      onBreakpoint={(broken) => {
-        if (broken) {
-          setSidebarCollapsed(false);
-        }
-      }}
       style={{
         borderRight: `1px solid ${token.colorBorderSecondary}`,
         background: token.colorBgLayout,

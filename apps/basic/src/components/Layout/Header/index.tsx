@@ -26,10 +26,10 @@ export type HeaderProps = {
    * Routes may also set `staticData: { hideBreadcrumb: true }` (deepest matching route wins).
    */
   showBreadcrumb?: boolean;
+  onToggleMobileDrawer?: () => void;
 };
 
-export function Header({ showBreadcrumb: showBreadcrumbProp = true }: HeaderProps) {
-  const toggleSidebar = useSettingsStore((s) => s.toggleSidebar);
+export function Header({ showBreadcrumb: showBreadcrumbProp = true, onToggleMobileDrawer }: HeaderProps) {
   const toggleDarkMode = useSettingsStore((s) => s.toggleDarkMode);
   const location = useLocation();
   const matches = useMatches();
@@ -117,7 +117,7 @@ export function Header({ showBreadcrumb: showBreadcrumbProp = true }: HeaderProp
           <Button
             type="text"
             size="small"
-            onClick={toggleSidebar}
+            onClick={onToggleMobileDrawer}
             icon={<PanelLeft size={token.size} />}
             aria-label="Toggle sidebar"
           />

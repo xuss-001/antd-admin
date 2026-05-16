@@ -1,16 +1,18 @@
 import { Layout, theme, Flex } from "antd";
 import { Outlet } from "@tanstack/react-router";
-import { Sidebar } from "../Sidebar";
+import { useRef } from "react";
+import { Sidebar, type SidebarRef } from "../Sidebar";
 import { Header } from "../Header";
 
 const { Content } = Layout;
 
 export function MainLayout() {
   const { token } = theme.useToken();
+  const sidebarRef = useRef<SidebarRef>(null);
 
   return (
     <Layout style={{ minHeight: "100vh" }}>
-      <Sidebar />
+      <Sidebar ref={sidebarRef} />
       <Flex
         vertical
         style={{
@@ -19,7 +21,7 @@ export function MainLayout() {
           minHeight: "100vh",
         }}
       >
-        <Header />
+        <Header onToggleMobileDrawer={() => sidebarRef.current?.toggleMobileDrawer()} />
         <Content
           className="main-layout-main"
           style={{
