@@ -3,7 +3,7 @@ import { createRootRoute, Outlet } from "@tanstack/react-router";
 import { ConfigProvider, App } from "antd";
 import enUS from "antd/locale/en_US";
 import zhCN from "antd/locale/zh_CN";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { MutationCache, QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { i18n } from "@lingui/core";
 import { I18nProvider } from "@lingui/react";
 import { loadLocaleCatalog } from "@/locales/loadLocaleCatalog";
@@ -17,20 +17,19 @@ import "@/index.css";
 const antdLocaleMap = { en: enUS, zh: zhCN } as const;
 
 function AppQueryBridge({ children }: { children: React.ReactNode }) {
-  const { message } = App.useApp();
   const queryClient = useMemo(
     () =>
       new QueryClient({
+        mutationCache: new MutationCache({
+          onError: (err) => {
+            console.error("Unhandled mutation error:", err);
+          },
+        }),
         defaultOptions: {
           queries: { retry: 1, refetchOnWindowFocus: false },
-          mutations: {
-            onError: (err) => {
-              message.error(err instanceof Error ? err.message : String(err));
-            },
-          },
         },
       }),
-    [message],
+    [],
   );
 
   return <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>;
