@@ -1,5 +1,6 @@
 import { httpClient } from "@/utils/http";
 import { AUTH_ENDPOINTS } from "@/api/auth";
+import type { AuthTokens } from "@/api/schemas";
 import { AuthUserResponseSchema, PermissionsListSchema, UserSchema } from "@/api/schemas";
 import { APP_MENU_TREE, filterMenuTreeByPermissions } from "@/utils/appMenu";
 import { useAuthStore } from "@/stores/auth";
@@ -14,4 +15,15 @@ export async function fetchSessionAndApplyToStore(): Promise<void> {
   const { setUser, setMenus } = useAuthStore.getState();
   setUser(user);
   setMenus(menus);
+}
+
+export async function setTokensAndFetchSession(tokens: AuthTokens): Promise<void> {
+  const { setTokens, logout } = useAuthStore.getState();
+  setTokens(tokens);
+  try {
+    await fetchSessionAndApplyToStore();
+  } catch (err) {
+    logout();
+    throw err;
+  }
 }

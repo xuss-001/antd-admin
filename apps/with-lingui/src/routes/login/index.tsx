@@ -8,7 +8,7 @@ import { useAuthStore } from "@/stores/auth";
 import { useSettingsStore } from "@/stores/settings";
 import { AUTH_ENDPOINTS } from "@/api/auth";
 import { LoginRequestSchema, AuthTokensSchema } from "@/api/schemas";
-import { fetchSessionAndApplyToStore } from "@/utils/session";
+import { setTokensAndFetchSession } from "@/utils/session";
 import type { LoginRequest } from "@/api/schemas";
 import { APP_BRAND_NAME, APP_FAVICON_SRC } from "@/utils/constants";
 import { AppFooter } from "@/components/Layout/AppFooter";
@@ -29,7 +29,6 @@ function LoginPage() {
   const navigate = useNavigate();
   const { message } = App.useApp();
   const { t } = useLingui();
-  const setTokens = useAuthStore((s) => s.setTokens);
   const darkMode = useSettingsStore((s) => s.darkMode);
   const { token } = theme.useToken();
 
@@ -38,8 +37,7 @@ function LoginPage() {
       const parsed = LoginRequestSchema.parse(values);
       const tokens = await httpClient.post(AUTH_ENDPOINTS.login, parsed);
       const validTokens = AuthTokensSchema.parse(tokens);
-      setTokens(validTokens);
-      await fetchSessionAndApplyToStore();
+      await setTokensAndFetchSession(validTokens);
     },
     onSuccess: () => {
       message.success(t`Login successful`);

@@ -7,7 +7,7 @@ import { httpClient } from "@/utils/http";
 import { useAuthStore } from "@/stores/auth";
 import { AUTH_ENDPOINTS } from "@/api/auth";
 import { AuthTokensSchema, RegisterRequestSchema } from "@/api/schemas";
-import { fetchSessionAndApplyToStore } from "@/utils/session";
+import { setTokensAndFetchSession } from "@/utils/session";
 import type { RegisterRequest } from "@/api/auth";
 import { APP_BRAND_NAME, APP_FAVICON_SRC } from "@/utils/constants";
 import { Aurora } from "@/components/Aurora";
@@ -28,7 +28,6 @@ function RegisterPage() {
   const navigate = useNavigate();
   const { message } = App.useApp();
   const { t } = useLingui();
-  const setTokens = useAuthStore((s) => s.setTokens);
   const { token } = theme.useToken();
 
   const registerMutation = useMutation({
@@ -36,8 +35,7 @@ function RegisterPage() {
       const parsed = RegisterRequestSchema.parse(values);
       const tokens = await httpClient.post(AUTH_ENDPOINTS.register, parsed);
       const validTokens = AuthTokensSchema.parse(tokens);
-      setTokens(validTokens);
-      await fetchSessionAndApplyToStore();
+      await setTokensAndFetchSession(validTokens);
     },
     onSuccess: () => {
       message.success(t`Account created successfully`);
