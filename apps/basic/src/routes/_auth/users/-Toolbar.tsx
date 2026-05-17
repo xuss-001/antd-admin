@@ -42,8 +42,7 @@ export const Toolbar = forwardRef<HTMLDivElement, ToolbarProps>(function Toolbar
             style={{ width: FILTER_CONTROL_WIDTH }}
             value={keywordInput}
             onChange={(e) => onKeywordChange(e.target.value)}
-            onSearch={(v) => onSearch(v)}
-            onClear={onClearSearch}
+            onSearch={(v) => (v ? onSearch(v) : onClearSearch())}
           />
         ),
       },

@@ -11,11 +11,6 @@ export function useUrlSearchState<TSearch extends { keyword: string; offset: num
     setKeywordInput(search.keyword);
   }, [search.keyword]);
 
-  const commitKeyword = useCallback(() => {
-    const trimmed = keywordInput.trim();
-    setSearch({ ...search, keyword: trimmed, offset: 0 });
-  }, [keywordInput, search, setSearch]);
-
   const applyKeyword = useCallback(
     (kw: string) => {
       const trimmed = kw.trim();
@@ -25,5 +20,5 @@ export function useUrlSearchState<TSearch extends { keyword: string; offset: num
     [search, setSearch],
   );
 
-  return { keywordInput, setKeywordInput, commitKeyword, applyKeyword };
+  return { keywordInput, setKeywordInput, applyKeyword };
 }

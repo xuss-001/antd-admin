@@ -286,7 +286,6 @@ function UsersPage() {
         onKeywordChange={setKeywordInput}
         onSearch={applyKeyword}
         onClearSearch={() => {
-          setKeywordInput("");
           setSearch({ ...search, keyword: "", offset: 0 });
         }}
         roleValue={search.role || undefined}
